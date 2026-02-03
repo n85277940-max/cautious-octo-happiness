@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Путешествие геометрических фигур</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e, #4a148c);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            color: #ffeb3b;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.7);
+            margin-bottom: 10px;
+            font-size: 3rem;
+        }
+        
+        #game-container, #admin-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn {
+            background: linear-gradient(to bottom, #ff4081, #d81b60);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to bottom, #ff79a9, #e91e63);
+        }
+        
+        .btn-admin {
+            background: linear-gradient(to bottom, #2196F3, #0D47A1);
+        }
+        
+        .btn-admin:hover {
+            background: linear-gradient(to bottom, #64b5f6, #1565C0);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        #game-area {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 1.5s ease;
+            background-color: #87CEEB;
+        }
+        
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            z-index: 50;
+        }
+        
+        #start-screen h2 {
+            font-size: 2.5rem;
+            color: #ffeb3b;
+            text-shadow: 0 0 20px rgba(255, 235, 59, 0.8);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .character {
+            position: absolute;
+            width: 150px;
+            height: 220px;
+            bottom: 130px;
+            transition: all 2s ease-out;
+            z-index: 20;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+        }
+        
+        .character-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .shape {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            bottom: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 15;
+            transition: all 0.5s ease-out;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.3));
+        }
+        
+        .shape-line {
+            position: absolute;
+            bottom: 100px;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            z-index: 14;
+        }
+        
+        .shape-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .eyes {
+            position: absolute;
+            display: flex;
+            justify-content: space-between;
+            width: 35px;
+            top: 15px;
+            z-index: 2;
+        }
+        
+        .eye {
+            width: 10px;
+            height: 10px;
+            background-color: white;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        .eye::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background-color: black;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+        }
+        
+        .smile {
+            position: absolute;
+            width: 25px;
+            height: 12px;
+            border-bottom: 3px solid black;
+            border-radius: 0 0 50% 50%;
+            top: 35px;
+            left: 22px;
+            z-index: 2;
+            transition: all 0.2s ease;
+        }
+        
+        #game-controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        /* САЛЮТ */
+        .firework {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 100;
+            pointer-events: none;
+        }
+        
+        .firework-particle {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 101;
+            pointer-events: none;
+        }
+        
+        .bridge {
+            position: absolute;
+            width: 90%;
+            height: 60px;
+            background: linear-gradient(to bottom, #8B4513, #A0522D);
+            bottom: 130px;
+            left: 5%;
+            border-radius: 10px;
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            display: none;
+            border-top: 8px solid #5D4037;
+        }
+        
+        .path {
+            position: absolute;
+            width: 85%;
+            height: 40px;
+            background: linear-gradient(to right, #795548, #8D6E63);
+            bottom: 85px;
+            left: 7.5%;
+            border-radius: 20px;
+            z-index: 3;
+            display: none;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+        
+        .tree {
+            position: absolute;
+            bottom: 50px;
+            z-index: 5;
+            display: none;
+        }
+        
+        .tree-trunk {
+            width: 25px;
+            height: 100px;
+            background: linear-gradient(to right, #5D4037, #795548);
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* ДЕРЕВЬЯ С РАЗНЫМИ КРОНАМИ */
+        .tree-crown {
+            position: absolute;
+            background: #2E7D32;
+            top: -70px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+        
+        .tree-crown.circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+        }
+        
+        .tree-crown.oval {
+            width: 140px;
+            height: 100px;
+            border-radius: 50%;
+        }
+        
+        .mountains-container {
+            position: absolute;
+            bottom: 50px;
+            width: 100%;
+            height: 200px;
+            display: none;
+            z-index: 5;
+        }
+        
+        .mountain {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 80px solid transparent;
+            border-right: 80px solid transparent;
+            border-bottom: 120px solid #78909C;
+            bottom: 0;
+        }
+        
+        .computer {
+            position: absolute;
+            width: 300px;
+            height: 220px;
+            bottom: 130px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 15px;
+            z-index: 25;
+            display: none;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+            background: #333;
+            border: 10px solid #555;
+        }
+        
+        .computer-screen {
+            position: absolute;
+            width: 80%;
+            height: 65%;
+            background: #1a1a1a;
+            top: 10%;
+            left: 10%;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            overflow: hidden;
+            border: 2px solid #444;
+            box-shadow: inset 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+        
+        .gift-box {
+            position: absolute;
+            width: 250px;
+            height: 200px;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            display: none;
+        }
+        
+        .box {
+            position: absolute;
+            width: 200px;
+            height: 150px;
+            background: linear-gradient(45deg, #ff4081, #e91e63);
+            border-radius: 10px;
+            bottom: 0;
+            left: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            border: 5px solid #ff79a9;
+        }
+        
+        .bow {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #4CAF50, #2E7D32);
+            border-radius: 50%;
+            top: -40px;
+            left: 85px;
+            z-index: 26;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .bow::before, .bow::after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #4CAF50, #2E7D32);
+            border-radius: 50%;
+        }
+        
+        .bow::before {
+            top: 40px;
+            left: -30px;
+        }
+        
+        .bow::after {
+            top: 40px;
+            left: 50px;
+        }
+        
+        .ribbon {
+            position: absolute;
+            width: 250px;
+            height: 20px;
+            background: linear-gradient(45deg, #4CAF50, #2E7D32);
+            top: 20px;
+            left: 0;
+            border-radius: 10px;
+            z-index: 25;
+        }
+        
+        .box-lid {
+            position: absolute;
+            width: 220px;
+            height: 30px;
+            background: linear-gradient(45deg, #ff79a9, #ff4081);
+            border-radius: 10px 10px 0 0;
+            top: -30px;
+            left: 15px;
+            z-index: 27;
+            transition: transform 1s;
+            transform-origin: bottom;
+        }
+        
+        .box.open .box-lid {
+            transform: rotateX(180deg);
+        }
+        
+        /* НАСТОЯЩИЙ 3D КУБИК */
+        .dice-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            z-index: 30;
+        }
+        
+        .dice-wrapper {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            top: 50%;
+            left: 50%;
+            transform-style: preserve-3d;
+            transform: translate(-50%, -50%);
+            z-index: 31;
+        }
+        
+        /* СТОРОНЫ НАСТОЯЩЕГО КУБИКА */
+        .cube-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid #333;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+        }
+        
+        /* Геометрические фигуры внутри граней кубика */
+        .cube-shape {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* Позиции граней кубика */
+        .cube-front  { transform: translateZ(90px); }
+        .cube-back   { transform: translateZ(-90px) rotateY(180deg); }
+        .cube-right  { transform: translateX(90px) rotateY(90deg); }
+        .cube-left   { transform: translateX(-90px) rotateY(-90deg); }
+        .cube-top    { transform: translateY(-90px) rotateX(90deg); }
+        .cube-bottom { transform: translateY(90px) rotateX(-90deg); }
+        
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            flex-direction: column;
+        }
+        
+        .video-container {
+            width: 85%;
+            max-width: 900px;
+            background: #111;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.2);
+        }
+        
+        .video-container video {
+            width: 100%;
+            border-radius: 10px;
+            max-height: 70vh;
+        }
+        
+        .video-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .continue-btn {
+            margin-top: 20px;
+            background: linear-gradient(to bottom, #4CAF50, #2E7D32);
+        }
+        
+        .continue-btn:hover {
+            background: linear-gradient(to bottom, #66BB6A, #388E3C);
+        }
+        
+        .close-video {
+            margin-top: 20px;
+            background: linear-gradient(to bottom, #2196F3, #0D47A1);
+        }
+        
+        .congrats {
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            color: #FFEB3B;
+            text-shadow: 0 0 20px rgba(255, 235, 59, 0.9);
+            z-index: 100;
+            text-align: center;
+            display: none;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .video-task-btn {
+            background: linear-gradient(to bottom, #2196F3, #0D47A1);
+            font-size: 22px;
+            padding: 18px 35px;
+        }
+        
+        .mountains-task-btn {
+            background: linear-gradient(to bottom, #FF9800, #F57C00);
+            font-size: 22px;
+            padding: 18px 35px;
+        }
+        
+        .sound-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .sound-btn {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* АНИМАЦИИ ДЛЯ КОНЦОВКИ */
+        
+        /* ЛЮДИ ПОДХОДЯТ ПО КРАЯМ КОРОБКИ */
+        @keyframes moveCharactersToBoxSides {
+            0% {
+                left: var(--current-pos);
+            }
+            100% {
+                left: var(--target-pos);
+            }
+        }
+        
+        /* ФИГУРЫ ВСТАЮТ ПЕРЕД КОРОБКОЙ */
+        @keyframes moveShapesInFrontOfBox {
+            0% {
+                left: var(--current-pos);
+                bottom: 100px;
+                transform: scale(1);
+            }
+            100% {
+                left: var(--target-pos);
+                bottom: 150px;
+                transform: scale(1.1);
+            }
+        }
+        
+        /* ФИГУРЫ КРУТЯТСЯ И ИСЧЕЗАЮТ В КОРОБКЕ */
+        @keyframes shapeSpinIntoBox {
+            0% {
+                bottom: 150px;
+                transform: rotate(0deg) scale(1.1);
+                opacity: 1;
+                left: var(--current-pos);
+            }
+            30% {
+                bottom: 180px;
+                transform: rotate(180deg) scale(1.3);
+                opacity: 0.8;
+            }
+            60% {
+                bottom: 130px;
+                transform: rotate(360deg) scale(0.9);
+                left: 50% !important;
+                transform: translateX(-50%) rotate(360deg) scale(0.9);
+                opacity: 0.6;
+            }
+            100% {
+                bottom: 110px;
+                left: 50% !important;
+                transform: translateX(-50%) rotate(720deg) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        /* КУБИК ПОЯВЛЯЕТСЯ И КРУТИТСЯ В ЦЕНТРЕ */
+        @keyframes diceAppearInCenter {
+            0% {
+                transform: translate(-50%, -50%) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) rotateX(180deg) rotateY(180deg) rotateZ(180deg) scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) rotateX(360deg) rotateY(360deg) rotateZ(360deg) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes diceRotate3D {
+            0% {
+                transform: translate(-50%, -50%) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+            }
+            100% {
+                transform: translate(-50%, -50%) rotateX(360deg) rotateY(360deg) rotateZ(360deg);
+            }
+        }
+        
+        @keyframes shapeExcitement {
+            0% {
+                transform: scale(1.1);
+            }
+            25% {
+                transform: scale(1.3) rotate(5deg);
+            }
+            50% {
+                transform: scale(1.1) rotate(-5deg);
+            }
+            75% {
+                transform: scale(1.2) rotate(3deg);
+            }
+            100% {
+                transform: scale(1.1);
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes walk {
+            0% { transform: translateY(0) scaleX(1); }
+            25% { transform: translateY(-5px) scaleX(1.02); }
+            50% { transform: translateY(0) scaleX(1); }
+            75% { transform: translateY(-3px) scaleX(0.98); }
+            100% { transform: translateY(0) scaleX(1); }
+        }
+        
+        @keyframes fireworks {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+        
+        @keyframes particleExplosion {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes computerScreenGlow {
+            0%, 100% { box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.3), 0 0 5px #0f0; }
+            50% { box-shadow: inset 0 0 20px rgba(0, 255, 0, 0.5), 0 0 15px #0f0, 0 0 25px #0f0; }
+        }
+        
+        /* КЛАССЫ АНИМАЦИЙ */
+        .move-to-sides {
+            animation: moveCharactersToBoxSides 2s ease-out forwards;
+        }
+        
+        .move-in-front {
+            animation: moveShapesInFrontOfBox 2s ease-out forwards;
+        }
+        
+        .spin-into-box {
+            animation: shapeSpinIntoBox 1.5s ease-in forwards !important;
+        }
+        
+        .dice-appear-center {
+            animation: diceAppearInCenter 2s ease-out forwards;
+        }
+        
+        .dice-rotate-3d {
+            animation: diceRotate3D 8s linear infinite;
+        }
+        
+        .excitement-animation {
+            animation: shapeExcitement 0.5s ease-in-out 3;
+        }
+        
+        .float-animation {
+            animation: float 2s infinite ease-in-out;
+        }
+        
+        .walk-animation {
+            animation: walk 0.8s infinite;
+        }
+        
+        .computer-screen-glow {
+            animation: computerScreenGlow 1.5s infinite;
+        }
+        
+        .admin-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        h2 {
+            color: #4FC3F7;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #4FC3F7;
+            padding-bottom: 5px;
+        }
+        
+        h3 {
+            color: #81D4FA;
+            margin-bottom: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #B3E5FC;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #4FC3F7;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .preview {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            min-height: 100px;
+        }
+        
+        .preview img {
+            max-width: 100px;
+            max-height: 100px;
+            margin: 0 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Путешествие геометрических фигур</h1>
+            <button id="admin-btn" class="btn btn-admin">Админ-панель</button>
+            <button id="game-btn" class="btn">Вернуться в игру</button>
+        </header>
+        
+        <div id="game-container">
+            <div id="game-area">
+                <div class="sound-controls">
+                    <button id="sound-toggle" class="sound-btn">🔊</button>
+                    <button id="music-toggle" class="sound-btn">🎵</button>
+                </div>
+                
+                <div id="start-screen">
+                    <h2>Путешествие геометрических фигур</h2>
+                    <button id="play-btn" class="btn">Играть</button>
+                </div>
+                
+                <!-- ЛЮДИ -->
+                <div id="character1" class="character hidden" style="left: 10%;">
+                    <img id="char1-img" class="character-img" src="boy.png" alt="Персонаж 1">
+                </div>
+                
+                <div id="character2" class="character hidden" style="left: 20%;">
+                    <img id="char2-img" class="character-img" src="girl.png" alt="Персонаж 2">
+                </div>
+                
+                <!-- ФИГУРЫ -->
+                <div id="shapes-container" class="shape-line"></div>
+                
+                <!-- ИГРОВЫЕ ОБЪЕКТЫ -->
+                <div id="bridge" class="bridge"></div>
+                <div id="path" class="path"></div>
+                <div id="trees-container"></div>
+                <div id="mountains-container" class="mountains-container"></div>
+                <div id="computer" class="computer">
+                    <div class="computer-screen">
+                        <span>Работа на компьютере</span>
+                    </div>
+                </div>
+                
+                <!-- КОРОБКА -->
+                <div id="gift-box" class="gift-box">
+                    <div class="box">
+                        <div class="box-lid"></div>
+                        <div class="ribbon"></div>
+                        <div class="bow"></div>
+                    </div>
+                </div>
+                
+                <!-- НАСТОЯЩИЙ 3D КУБИК -->
+                <div id="dice-container" class="dice-container">
+                    <div id="dice-wrapper" class="dice-wrapper"></div>
+                </div>
+                
+                <!-- САЛЮТ -->
+                <div id="fireworks-container"></div>
+                
+                <!-- ВИДЕО -->
+                <div id="video-overlay" class="video-overlay">
+                    <div class="video-container">
+                        <video id="task-video" controls>
+                            <source id="video-source" src="" type="video/mp4">
+                        </video>
+                        <div class="video-controls">
+                            <button id="close-video" class="btn close-video">Закрыть</button>
+                            <button id="continue-video" class="btn continue-btn hidden">Продолжить</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ПОЗДРАВЛЕНИЕ -->
+                <div id="congrats" class="congrats">Молодцы!</div>
+            </div>
+            
+            <div id="game-controls" class="hidden">
+                <button id="bridge-video-btn" class="btn video-task-btn">Задание "Мост"</button>
+                <button id="forest-video-btn" class="btn video-task-btn hidden">Задание "Лес"</button>
+                <button id="mountains-task-btn" class="btn mountains-task-btn hidden">Задание "Горы"</button>
+                <button id="open-btn" class="btn hidden">Открыть</button>
+                <button id="restart-btn" class="btn hidden">Начать заново</button>
+            </div>
+            
+            <div id="game-text" style="text-align: center; margin-top: 20px; font-size: 18px; color: #FFEB3B;">
+                Нажмите "Играть", чтобы начать приключение!
+            </div>
+        </div>
+        
+        <!-- АДМИН ПАНЕЛЬ -->
+        <div id="admin-container" class="hidden">
+            <h2>Административная панель</h2>
+            
+            <div class="admin-section">
+                <h3>Настройка персонажей</h3>
+                <div class="input-group">
+                    <label for="char1-url">Изображение первого персонажа:</label>
+                    <input type="text" id="char1-url" placeholder="URL изображения">
+                </div>
+                <button id="save-characters" class="btn">Сохранить</button>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Настройка видео</h3>
+                <div class="input-group">
+                    <label for="video1-url">Видео для задания "Мост":</label>
+                    <input type="text" id="video1-url" placeholder="URL видео (MP4)" value="dresser.mp4">
+                </div>
+                <div class="input-group">
+                    <label for="video2-url">Видео для задания "Лес":</label>
+                    <input type="text" id="video2-url" placeholder="URL видео (MP4)" value="mystery.mp4">
+                </div>
+                <button id="save-videos" class="btn">Сохранить</button>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Настройка текста</h3>
+                <div class="input-group">
+                    <label for="game-text-content">Текст игры:</label>
+                    <textarea id="game-text-content" placeholder="Введите текст игры"></textarea>
+                </div>
+                <button id="save-text" class="btn">Сохранить</button>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Сброс настроек</h3>
+                <button id="reset-settings" class="btn">Сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- АУДИО -->
+    <audio id="jump-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-cartoon-jump-886.mp3" type="audio/mp3">
+    </audio>
+    <audio id="firework-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-explosion-2759.mp3" type="audio/mp3">
+    </audio>
+    <audio id="success-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mp3">
+    </audio>
+    <audio id="background-music" loop preload="auto">
+        <source src="https://assets.mixkit.co/music/preview/mixkit-driving-ambition-32.mp3" type="audio/mp3">
+    </audio>
+    <audio id="open-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3" type="audio/mp3">
+    </audio>
+    <audio id="click-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mp3">
+    </audio>
+    <audio id="walk-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-footsteps-on-tall-grass-500.mp3" type="audio/mp3">
+    </audio>
+    <audio id="magic-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-magic-sparkles-300.mp3" type="audio/mp3">
+    </audio>
+    <audio id="celebration-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-happy-crowd-laugh-464.mp3" type="audio/mp3">
+    </audio>
+    <audio id="dice-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-rolling-dice-1999.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Игра загружается...');
+            
+            // Основные элементы
+            const gameContainer = document.getElementById('game-container');
+            const adminContainer = document.getElementById('admin-container');
+            const adminBtn = document.getElementById('admin-btn');
+            const gameBtn = document.getElementById('game-btn');
+            const gameArea = document.getElementById('game-area');
+            const startScreen = document.getElementById('start-screen');
+            const shapesContainer = document.getElementById('shapes-container');
+            const gameControls = document.getElementById('game-controls');
+            const gameText = document.getElementById('game-text');
+            
+            // Кнопки игры
+            const playBtn = document.getElementById('play-btn');
+            const bridgeVideoBtn = document.getElementById('bridge-video-btn');
+            const forestVideoBtn = document.getElementById('forest-video-btn');
+            const mountainsTaskBtn = document.getElementById('mountains-task-btn');
+            const openBtn = document.getElementById('open-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            
+            // Видео элементы
+            const videoOverlay = document.getElementById('video-overlay');
+            const taskVideo = document.getElementById('task-video');
+            const videoSource = document.getElementById('video-source');
+            const closeVideoBtn = document.getElementById('close-video');
+            const continueVideoBtn = document.getElementById('continue-video');
+            
+            // Игровые объекты
+            const bridge = document.getElementById('bridge');
+            const path = document.getElementById('path');
+            const computer = document.getElementById('computer');
+            const computerScreen = document.querySelector('.computer-screen');
+            const giftBox = document.getElementById('gift-box');
+            const diceContainer = document.getElementById('dice-container');
+            const diceWrapper = document.getElementById('dice-wrapper');
+            const congrats = document.getElementById('congrats');
+            const mountainsContainer = document.getElementById('mountains-container');
+            const treesContainer = document.getElementById('trees-container');
+            
+            // Аудио элементы
+            const jumpSound = document.getElementById('jump-sound');
+            const fireworkSound = document.getElementById('firework-sound');
+            const successSound = document.getElementById('success-sound');
+            const backgroundMusic = document.getElementById('background-music');
+            const openSound = document.getElementById('open-sound');
+            const clickSound = document.getElementById('click-sound');
+            const walkSound = document.getElementById('walk-sound');
+            const magicSound = document.getElementById('magic-sound');
+            const celebrationSound = document.getElementById('celebration-sound');
+            const diceSound = document.getElementById('dice-sound');
+            
+            // Кнопки звука
+            const soundToggleBtn = document.getElementById('sound-toggle');
+            const musicToggleBtn = document.getElementById('music-toggle');
+            
+            // Админ элементы
+            const char1UrlInput = document.getElementById('char1-url');
+            const video1UrlInput = document.getElementById('video1-url');
+            const video2UrlInput = document.getElementById('video2-url');
+            const gameTextContentInput = document.getElementById('game-text-content');
+            const saveCharactersBtn = document.getElementById('save-characters');
+            const saveVideosBtn = document.getElementById('save-videos');
+            const saveTextBtn = document.getElementById('save-text');
+            const resetSettingsBtn = document.getElementById('reset-settings');
+            
+            // Игровые данные
+            let gameState = 'start';
+            let characters = [];
+            let shapes = [];
+            let targetPosition = 50;
+            let computerTaskActive = false;
+            let textInterval;
+            
+            // Настройки звука
+            let soundEnabled = true;
+            let musicEnabled = true;
+            
+            // Настройки по умолчанию
+            const defaultSettings = {
+                characters: {
+                    char1: 'boy.png',
+                    char2: 'girl.png'
+                },
+                videos: {
+                    video1: 'dresser.mp4',
+                    video2: 'mystery.mp4'
+                },
+                text: 'Нажмите "Играть", чтобы начать приключение!'
+            };
+            
+            // Загружаем сохраненные настройки
+            let settings = JSON.parse(localStorage.getItem('geometryAdventureSettings')) || defaultSettings;
+            
+            // Инициализация
+            function init() {
+                console.log('Инициализация игры...');
+                
+                try {
+                    // Применяем настройки
+                    applySettings();
+                    
+                    // Заполняем админ-панель
+                    if (char1UrlInput) char1UrlInput.value = settings.characters.char1;
+                    if (video1UrlInput) video1UrlInput.value = settings.videos.video1;
+                    if (video2UrlInput) video2UrlInput.value = settings.videos.video2;
+                    if (gameTextContentInput) gameTextContentInput.value = settings.text;
+                    
+                    // Настраиваем звуки
+                    setupAudio();
+                    
+                    // Создаем игровые элементы
+                    createShapes();
+                    createTrees();
+                    createMountains();
+                    createCube(); // Создаем настоящий кубик
+                    
+                    // Собираем персонажей
+                    characters = [
+                        document.getElementById('character1'),
+                        document.getElementById('character2')
+                    ];
+                    
+                    // Назначаем обработчики
+                    setupEventListeners();
+                    
+                    console.log('Игра готова!');
+                } catch (error) {
+                    console.error('Ошибка инициализации:', error);
+                }
+            }
+            
+            function applySettings() {
+                try {
+                    const char1Img = document.getElementById('char1-img');
+                    const char2Img = document.getElementById('char2-img');
+                    
+                    if (char1Img && settings.characters.char1) char1Img.src = settings.characters.char1;
+                    if (char2Img && settings.characters.char2) char2Img.src = settings.characters.char2;
+                    
+                    if (gameText && settings.text) {
+                        gameText.textContent = settings.text;
+                    }
+                } catch (error) {
+                    console.error('Ошибка применения настроек:', error);
+                }
+            }
+            
+            function setupAudio() {
+                try {
+                    jumpSound.volume = 0.7;
+                    fireworkSound.volume = 0.6;
+                    successSound.volume = 0.7;
+                    openSound.volume = 0.7;
+                    clickSound.volume = 0.5;
+                    backgroundMusic.volume = 0.4;
+                    walkSound.volume = 0.4;
+                    magicSound.volume = 0.6;
+                    celebrationSound.volume = 0.5;
+                    diceSound.volume = 0.6;
+                    
+                    if (musicEnabled) {
+                        backgroundMusic.play().catch(e => {
+                            console.log('Автовоспроизведение музыки заблокировано');
+                        });
+                    }
+                    
+                    updateSoundButtons();
+                } catch (error) {
+                    console.error('Ошибка настройки звука:', error);
+                }
+            }
+            
+            function updateSoundButtons() {
+                if (soundToggleBtn) {
+                    soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+                }
+                if (musicToggleBtn) {
+                    musicToggleBtn.textContent = musicEnabled ? '🎵' : '🎵❌';
+                }
+            }
+            
+            function playSound(soundElement) {
+                if (!soundEnabled || !soundElement) return;
+                
+                try {
+                    soundElement.currentTime = 0;
+                    soundElement.play().catch(e => {});
+                } catch (error) {
+                    console.log('Ошибка воспроизведения звука:', error);
+                }
+            }
+            
+            // ФУНКЦИЯ ДЛЯ КРУПНОГО САЛЮТА
+            function createFireworks(count = 400) {
+                const container = document.getElementById('fireworks-container');
+                if (!container) return;
+                
+                container.innerHTML = '';
+                playSound(fireworkSound);
+                
+                for (let i = 0; i < count; i++) {
+                    setTimeout(() => {
+                        const firework = document.createElement('div');
+                        firework.className = 'firework firework-animation';
+                        
+                        const colors = ['#FF5252', '#FF4081', '#E040FB', '#7C4DFF', '#536DFF', '#40C4FF', '#18FFFF', '#69F0AE', '#FFEB3B', '#FF9800', '#FF5722', '#9C27B0'];
+                        const color = colors[Math.floor(Math.random() * colors.length)];
+                        firework.style.backgroundColor = color;
+                        
+                        const left = 5 + Math.random() * 90;
+                        const top = 5 + Math.random() * 80;
+                        firework.style.left = `${left}%`;
+                        firework.style.top = `${top}%`;
+                        
+                        const size = 15 + Math.random() * 40;
+                        firework.style.width = `${size}px`;
+                        firework.style.height = `${size}px`;
+                        
+                        firework.style.animation = `fireworks ${0.5 + Math.random() * 1}s ease-out forwards`;
+                        
+                        container.appendChild(firework);
+                        
+                        const particleCount = 25 + Math.floor(Math.random() * 35);
+                        for (let j = 0; j < particleCount; j++) {
+                            setTimeout(() => {
+                                const particle = document.createElement('div');
+                                particle.className = 'firework-particle particle-animation';
+                                particle.style.backgroundColor = color;
+                                particle.style.left = `${left}%`;
+                                particle.style.top = `${top}%`;
+                                
+                                particle.style.width = '10px';
+                                particle.style.height = '10px';
+                                
+                                const angle = Math.random() * Math.PI * 2;
+                                const distance = 50 + Math.random() * 100;
+                                const tx = Math.cos(angle) * distance;
+                                const ty = Math.sin(angle) * distance;
+                                
+                                particle.style.setProperty('--tx', `${tx}px`);
+                                particle.style.setProperty('--ty', `${ty}px`);
+                                particle.style.animationDuration = `${0.8 + Math.random() * 0.7}s`;
+                                
+                                container.appendChild(particle);
+                                
+                                setTimeout(() => {
+                                    if (particle.parentNode) particle.remove();
+                                }, 1500);
+                            }, j * 5);
+                        }
+                        
+                        setTimeout(() => {
+                            if (firework.parentNode) firework.remove();
+                        }, 1500);
+                    }, i * 5);
+                }
+                
+                playSound(celebrationSound);
+            }
+            
+            function createShapes() {
+                console.log('Создание фигур...');
+                shapesContainer.innerHTML = '';
+                shapes = [];
+                
+                const shapeTypes = ['circle', 'square', 'triangle', 'pentagon', 'hexagon'];
+                const colors = ['#FF5252', '#FF4081', '#E040FB', '#7C4DFF', '#448AFF', '#18FFFF'];
+                
+                for (let i = 0; i < 5; i++) {
+                    const shape = document.createElement('div');
+                    shape.className = 'shape hidden';
+                    shape.id = `shape-${i}`;
+                    shape.style.left = `${5 + i * 15}%`;
+                    
+                    const shapeInner = document.createElement('div');
+                    shapeInner.className = 'shape-inner';
+                    
+                    const eyes = document.createElement('div');
+                    eyes.className = 'eyes';
+                    const eye1 = document.createElement('div');
+                    eye1.className = 'eye';
+                    const eye2 = document.createElement('div');
+                    eye2.className = 'eye';
+                    eyes.appendChild(eye1);
+                    eyes.appendChild(eye2);
+                    shapeInner.appendChild(eyes);
+                    
+                    const smile = document.createElement('div');
+                    smile.className = 'smile';
+                    shapeInner.appendChild(smile);
+                    
+                    const shapeType = shapeTypes[i % shapeTypes.length];
+                    const color = colors[i % colors.length];
+                    shapeInner.style.backgroundColor = color;
+                    
+                    switch(shapeType) {
+                        case 'circle':
+                            shapeInner.style.borderRadius = '50%';
+                            break;
+                        case 'square':
+                            shapeInner.style.borderRadius = '15%';
+                            break;
+                        case 'triangle':
+                            shapeInner.style.backgroundColor = 'transparent';
+                            shapeInner.style.width = '0';
+                            shapeInner.style.height = '0';
+                            shapeInner.style.borderLeft = '30px solid transparent';
+                            shapeInner.style.borderRight = '30px solid transparent';
+                            shapeInner.style.borderBottom = `55px solid ${color}`;
+                            eyes.style.top = '10px';
+                            smile.style.top = '40px';
+                            break;
+                        case 'pentagon':
+                            shapeInner.style.clipPath = 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)';
+                            break;
+                        case 'hexagon':
+                            shapeInner.style.clipPath = 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)';
+                            break;
+                    }
+                    
+                    shape.appendChild(shapeInner);
+                    shapesContainer.appendChild(shape);
+                    shapes.push(shape);
+                }
+            }
+            
+            function createTrees() {
+                if (!treesContainer) return;
+                
+                treesContainer.innerHTML = '';
+                
+                for (let i = 0; i < 6; i++) {
+                    const tree = document.createElement('div');
+                    tree.className = 'tree';
+                    tree.style.left = `${10 + i * 15}%`;
+                    
+                    const trunk = document.createElement('div');
+                    trunk.className = 'tree-trunk';
+                    
+                    const crown = document.createElement('div');
+                    if (i % 2 === 0) {
+                        crown.className = 'tree-crown circle';
+                    } else {
+                        crown.className = 'tree-crown oval';
+                    }
+                    
+                    tree.appendChild(trunk);
+                    tree.appendChild(crown);
+                    treesContainer.appendChild(tree);
+                }
+            }
+            
+            function createMountains() {
+                if (!mountainsContainer) return;
+                
+                mountainsContainer.innerHTML = '';
+                
+                for (let i = 0; i < 6; i++) {
+                    const mountain = document.createElement('div');
+                    mountain.className = 'mountain';
+                    mountain.style.left = `${10 + i * 15}%`;
+                    mountain.style.borderLeft = '80px solid transparent';
+                    mountain.style.borderRight = '80px solid transparent';
+                    mountain.style.borderBottom = '120px solid #78909C';
+                    
+                    mountainsContainer.appendChild(mountain);
+                }
+            }
+            
+            // СОЗДАНИЕ НАСТОЯЩЕГО 3D КУБИКА С ФИГУРАМИ НА ГРАНЯХ
+            function createCube() {
+                console.log('Создание 3D кубика...');
+                if (!diceWrapper) return;
+                
+                diceWrapper.innerHTML = '';
+                
+                // Типы фигур для граней кубика
+                const shapeTypes = [
+                    {type: 'circle', color: '#FF5252'},
+                    {type: 'square', color: '#FF4081'},
+                    {type: 'triangle', color: '#E040FB'},
+                    {type: 'pentagon', color: '#7C4DFF'},
+                    {type: 'hexagon', color: '#448AFF'},
+                    {type: 'star', color: '#FFEB3B'}
+                ];
+                
+                // Создаем 6 граней кубика
+                const faces = [
+                    {className: 'cube-face cube-front', shape: shapeTypes[0]},
+                    {className: 'cube-face cube-back', shape: shapeTypes[1]},
+                    {className: 'cube-face cube-right', shape: shapeTypes[2]},
+                    {className: 'cube-face cube-left', shape: shapeTypes[3]},
+                    {className: 'cube-face cube-top', shape: shapeTypes[4]},
+                    {className: 'cube-face cube-bottom', shape: shapeTypes[5]}
+                ];
+                
+                faces.forEach(face => {
+                    const faceElement = document.createElement('div');
+                    faceElement.className = face.className;
+                    
+                    const shapeContainer = document.createElement('div');
+                    shapeContainer.className = 'cube-shape';
+                    shapeContainer.style.backgroundColor = face.shape.color;
+                    
+                    // Создаем геометрическую фигуру на грани
+                    switch(face.shape.type) {
+                        case 'circle':
+                            shapeContainer.style.borderRadius = '50%';
+                            break;
+                        case 'square':
+                            shapeContainer.style.borderRadius = '10%';
+                            break;
+                        case 'triangle':
+                            shapeContainer.style.backgroundColor = 'transparent';
+                            shapeContainer.style.width = '0';
+                            shapeContainer.style.height = '0';
+                            shapeContainer.style.borderLeft = '25px solid transparent';
+                            shapeContainer.style.borderRight = '25px solid transparent';
+                            shapeContainer.style.borderBottom = `45px solid ${face.shape.color}`;
+                            break;
+                        case 'pentagon':
+                            shapeContainer.style.clipPath = 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)';
+                            break;
+                        case 'hexagon':
+                            shapeContainer.style.clipPath = 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)';
+                            break;
+                        case 'star':
+                            shapeContainer.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)';
+                            break;
+                    }
+                    
+                    faceElement.appendChild(shapeContainer);
+                    diceWrapper.appendChild(faceElement);
+                });
+                
+                // Скрываем кубик изначально
+                diceWrapper.style.opacity = '0';
+                diceWrapper.style.transform = 'translate(-50%, -50%) scale(0)';
+            }
+            
+            function moveCharactersAndShapes() {
+                playSound(walkSound);
+                
+                characters.forEach(char => {
+                    if (char) {
+                        char.classList.remove('hidden');
+                        char.classList.add('walk-animation');
+                    }
+                });
+                
+                shapes.forEach(shape => {
+                    if (shape) {
+                        shape.classList.remove('hidden');
+                        shape.classList.add('float-animation');
+                    }
+                });
+                
+                characters.forEach((char, index) => {
+                    if (char) {
+                        setTimeout(() => {
+                            char.style.left = `${targetPosition - 10 + index * 15}%`;
+                        }, 500);
+                    }
+                });
+                
+                shapes.forEach((shape, index) => {
+                    if (shape) {
+                        setTimeout(() => {
+                            shape.style.left = `${targetPosition - 20 + index * 10}%`;
+                        }, 800 + index * 200);
+                    }
+                });
+            }
+            
+            function startGame() {
+                console.log('Начало игры!');
+                playSound(clickSound);
+                startScreen.classList.add('hidden');
+                gameControls.classList.remove('hidden');
+                
+                createFireworks(300);
+                playSound(successSound);
+                
+                setTimeout(() => {
+                    gameArea.style.backgroundImage = "url('river.jpg')";
+                    gameState = 'river';
+                    
+                    moveCharactersAndShapes();
+                    gameText.textContent = 'Перед вами река! Чтобы перейти через реку, посмотрите задание "Мост".';
+                    bridgeVideoBtn.classList.remove('hidden');
+                }, 2000);
+            }
+            
+            function showVideo(videoUrl, continueCallback) {
+                if (!videoUrl) {
+                    if (continueCallback) continueCallback();
+                    return;
+                }
+                
+                try {
+                    videoSource.src = videoUrl;
+                    taskVideo.load();
+                    continueVideoBtn.classList.add('hidden');
+                    videoOverlay.style.display = 'flex';
+                    
+                    taskVideo.onended = () => {
+                        continueVideoBtn.classList.remove('hidden');
+                    };
+                    
+                    continueVideoBtn.onclick = () => {
+                        videoOverlay.style.display = 'none';
+                        continueVideoBtn.classList.add('hidden');
+                        taskVideo.pause();
+                        if (continueCallback) continueCallback();
+                    };
+                } catch (error) {
+                    if (continueCallback) continueCallback();
+                }
+            }
+            
+            function showBridgeVideo() {
+                showVideo(settings.videos.video1, showBridge);
+            }
+            
+            function showBridge() {
+                bridge.style.display = 'block';
+                
+                setTimeout(() => {
+                    targetPosition = 70;
+                    moveCharactersAndShapes();
+                    
+                    setTimeout(() => {
+                        bridge.style.display = 'none';
+                        gameState = 'forest';
+                        bridgeVideoBtn.classList.add('hidden');
+                        forestVideoBtn.classList.remove('hidden');
+                        
+                        gameArea.style.backgroundImage = "url('forest.jpg')";
+                        
+                        document.querySelectorAll('#trees-container .tree').forEach(tree => {
+                            tree.style.display = 'block';
+                        });
+                        
+                        gameText.textContent = 'Вы в лесу! Деревья имеют круглые и овальные кроны. Найдите тропинку.';
+                    }, 3000);
+                }, 1000);
+            }
+            
+            function showForestVideo() {
+                showVideo(settings.videos.video2, showForestPath);
+            }
+            
+            function showForestPath() {
+                path.style.display = 'block';
+                
+                setTimeout(() => {
+                    targetPosition = 85;
+                    moveCharactersAndShapes();
+                    
+                    setTimeout(() => {
+                        path.style.display = 'none';
+                        document.querySelectorAll('#trees-container .tree').forEach(tree => {
+                            tree.style.display = 'none';
+                        });
+                        
+                        gameState = 'mountains';
+                        forestVideoBtn.classList.add('hidden');
+                        mountainsTaskBtn.classList.remove('hidden');
+                        
+                        gameArea.style.backgroundImage = "url('mountains.jpg')";
+                        if (mountainsContainer) mountainsContainer.style.display = 'block';
+                        
+                        gameText.textContent = 'Вы в горах! Горы имеют треугольную форму. Нужно поработать на компьютере.';
+                    }, 3000);
+                }, 1000);
+            }
+            
+            function showComputerTask() {
+                playSound(clickSound);
+                
+                if (mountainsContainer) mountainsContainer.style.display = 'none';
+                if (mountainsTaskBtn) mountainsTaskBtn.classList.add('hidden');
+                
+                if (computerScreen) computerScreen.classList.add('computer-screen-glow');
+                if (computer) computer.style.display = 'block';
+                computerTaskActive = true;
+                
+                gameText.textContent = 'Фигуры нашли компьютер! Нужно поработать на нем, чтобы открыть коробку.';
+                
+                let dots = 0;
+                clearInterval(textInterval);
+                textInterval = setInterval(() => {
+                    dots = (dots + 1) % 4;
+                    if (computerScreen) computerScreen.innerHTML = `Работа на компьютере${'.'.repeat(dots)}`;
+                }, 500);
+                
+                if (openBtn) openBtn.classList.remove('hidden');
+            }
+            
+            function showGiftBoxAfterComputer() {
+                playSound(openSound);
+                playSound(magicSound);
+                
+                if (computerTaskActive) {
+                    clearInterval(textInterval);
+                    if (computer) computer.style.display = 'none';
+                    if (computerScreen) computerScreen.classList.remove('computer-screen-glow');
+                    computerTaskActive = false;
+                }
+                
+                if (openBtn) openBtn.classList.add('hidden');
+                
+                gameArea.style.backgroundImage = "url('mountains.jpg')";
+                if (giftBox) giftBox.style.display = 'block';
+                
+                createFireworks(350);
+                gameText.textContent = 'Ура! Компьютер открыл доступ к волшебной полянке! Здесь стоит красивая подарочная коробка.';
+                
+                setTimeout(() => {
+                    moveCharactersToBoxSides();
+                }, 1500);
+            }
+            
+            function moveCharactersToBoxSides() {
+                gameText.textContent = 'Люди подходят к коробке...';
+                
+                characters.forEach((char, index) => {
+                    char.classList.remove('walk-animation');
+                    const currentPos = char.style.left;
+                    const targetPos = index === 0 ? '35%' : '65%';
+                    
+                    char.style.setProperty('--current-pos', currentPos);
+                    char.style.setProperty('--target-pos', targetPos);
+                    
+                    setTimeout(() => {
+                        char.classList.add('move-to-sides');
+                        char.style.left = targetPos;
+                    }, 500 * index);
+                });
+                
+                setTimeout(() => {
+                    moveShapesInFrontOfBox();
+                }, 2000);
+            }
+            
+            function moveShapesInFrontOfBox() {
+                gameText.textContent = 'Фигуры собираются перед коробкой...';
+                
+                shapes.forEach(shape => {
+                    shape.classList.remove('float-animation');
+                });
+                
+                const positions = [30, 40, 50, 60, 70];
+                
+                shapes.forEach((shape, index) => {
+                    const currentPos = shape.style.left;
+                    const targetPos = positions[index] + '%';
+                    
+                    shape.style.setProperty('--current-pos', currentPos);
+                    shape.style.setProperty('--target-pos', targetPos);
+                    
+                    setTimeout(() => {
+                        shape.classList.add('move-in-front');
+                        shape.style.left = targetPos;
+                    }, 300 * index);
+                });
+                
+                setTimeout(() => {
+                    shapes.forEach(shape => {
+                        shape.classList.remove('move-in-front');
+                        shape.classList.add('excitement-animation');
+                    });
+                    
+                    gameText.textContent = 'Фигуры готовятся прыгать в коробку!';
+                    
+                    setTimeout(() => {
+                        openBoxAndJump();
+                    }, 1500);
+                }, 300 * shapes.length + 1000);
+            }
+            
+            function openBoxAndJump() {
+                if (giftBox) {
+                    const boxElement = giftBox.querySelector('.box');
+                    if (boxElement) {
+                        boxElement.classList.add('open');
+                    }
+                }
+                
+                playSound(openSound);
+                playSound(magicSound);
+                gameText.textContent = 'Коробка открывается! Фигуры крутятся и исчезают в коробке...';
+                
+                setTimeout(() => {
+                    shapes.forEach((shape, index) => {
+                        setTimeout(() => {
+                            const currentPos = shape.style.left;
+                            shape.style.setProperty('--current-pos', currentPos);
+                            
+                            shape.classList.remove('excitement-animation');
+                            shape.classList.add('spin-into-box');
+                            
+                            playSound(jumpSound);
+                            
+                            const shapeInner = shape.querySelector('.shape-inner');
+                            if (shapeInner) {
+                                shapeInner.style.transform = 'scale(1.3)';
+                                shapeInner.style.filter = 'brightness(1.4) drop-shadow(0 0 15px rgba(255,255,255,0.8))';
+                            }
+                            
+                            setTimeout(() => {
+                                if (shape) {
+                                    shape.style.display = 'none';
+                                    if (shapeInner) {
+                                        shapeInner.style.transform = 'scale(1)';
+                                        shapeInner.style.filter = 'brightness(1) drop-shadow(0 3px 5px rgba(0,0,0,0.3))';
+                                    }
+                                }
+                            }, 1500);
+                        }, 600 * index);
+                    });
+                    
+                    setTimeout(() => {
+                        showCubeFromBox();
+                    }, 600 * shapes.length + 2000);
+                }, 1000);
+            }
+            
+            // ПОКАЗЫВАЕМ НАСТОЯЩИЙ 3D КУБИК
+            function showCubeFromBox() {
+                playSound(successSound);
+                playSound(diceSound);
+                gameText.textContent = 'И... появляется волшебный кубик!';
+                
+                // Показываем кубик
+                if (diceContainer) diceContainer.style.display = 'block';
+                
+                // Кубик появляется в центре
+                if (diceWrapper) {
+                    diceWrapper.style.opacity = '1';
+                    diceWrapper.classList.add('dice-appear-center');
+                    
+                    // После появления начинаем вращение
+                    setTimeout(() => {
+                        diceWrapper.classList.remove('dice-appear-center');
+                        diceWrapper.classList.add('dice-rotate-3d');
+                        diceWrapper.style.transform = 'translate(-50%, -50%)';
+                    }, 2000);
+                }
+                
+                // КРУПНЫЙ САЛЮТ
+                setTimeout(() => {
+                    createFireworks(500);
+                }, 500);
+                
+                setTimeout(() => {
+                    if (congrats) congrats.style.display = 'block';
+                }, 1500);
+                
+                setTimeout(() => {
+                    if (restartBtn) restartBtn.classList.remove('hidden');
+                    gameText.textContent = 'Ура! Появился большой волшебный кубик с геометрическими фигурами на гранях! Вы справились со всеми заданиями!';
+                }, 2500);
+            }
+            
+            function restartGame() {
+                playSound(clickSound);
+                gameState = 'start';
+                computerTaskActive = false;
+                clearInterval(textInterval);
+                
+                const elementsToHide = [bridge, path, computer, giftBox, diceContainer, congrats, mountainsContainer];
+                elementsToHide.forEach(el => {
+                    if (el) el.style.display = 'none';
+                });
+                
+                if (computerScreen) computerScreen.classList.remove('computer-screen-glow');
+                if (giftBox) {
+                    const boxElement = giftBox.querySelector('.box');
+                    if (boxElement) boxElement.classList.remove('open');
+                }
+                if (diceWrapper) {
+                    diceWrapper.classList.remove('dice-rotate-3d', 'dice-appear-center');
+                    diceWrapper.style.opacity = '0';
+                    diceWrapper.style.transform = 'translate(-50%, -50%) scale(0)';
+                }
+                
+                document.querySelectorAll('#trees-container .tree').forEach(tree => {
+                    tree.style.display = 'none';
+                });
+                
+                const buttonsToHide = [gameControls, bridgeVideoBtn, forestVideoBtn, mountainsTaskBtn, openBtn, restartBtn];
+                buttonsToHide.forEach(btn => {
+                    if (btn) btn.classList.add('hidden');
+                });
+                
+                if (startScreen) startScreen.classList.remove('hidden');
+                gameArea.style.backgroundImage = '';
+                
+                characters.forEach((char, index) => {
+                    if (char) {
+                        char.classList.add('hidden');
+                        char.classList.remove('walk-animation', 'move-to-sides');
+                        char.style.left = `${10 + index * 10}%`;
+                    }
+                });
+                
+                shapes.forEach((shape, index) => {
+                    if (shape) {
+                        shape.classList.remove('spin-into-box', 'move-in-front', 'excitement-animation');
+                        shape.classList.add('hidden');
+                        shape.style.left = `${5 + index * 15}%`;
+                        shape.style.bottom = '100px';
+                        shape.style.display = 'flex';
+                        shape.style.transform = '';
+                        const shapeInner = shape.querySelector('.shape-inner');
+                        if (shapeInner) {
+                            shapeInner.style.transform = '';
+                            shapeInner.style.filter = '';
+                        }
+                    }
+                });
+                
+                const fireworksContainer = document.getElementById('fireworks-container');
+                if (fireworksContainer) fireworksContainer.innerHTML = '';
+                
+                targetPosition = 50;
+                gameText.textContent = settings.text;
+            }
+            
+            function saveCharacters() {
+                const char1Url = char1UrlInput.value.trim() || defaultSettings.characters.char1;
+                settings.characters.char1 = char1Url;
+                localStorage.setItem('geometryAdventureSettings', JSON.stringify(settings));
+                applySettings();
+                alert('Настройки сохранены!');
+            }
+            
+            function saveVideos() {
+                const video1Url = video1UrlInput.value.trim();
+                const video2Url = video2UrlInput.value.trim();
+                settings.videos.video1 = video1Url || defaultSettings.videos.video1;
+                settings.videos.video2 = video2Url || defaultSettings.videos.video2;
+                localStorage.setItem('geometryAdventureSettings', JSON.stringify(settings));
+                alert('Настройки сохранены!');
+            }
+            
+            function saveText() {
+                const text = gameTextContentInput.value.trim() || defaultSettings.text;
+                settings.text = text;
+                localStorage.setItem('geometryAdventureSettings', JSON.stringify(settings));
+                applySettings();
+                alert('Настройки сохранены!');
+            }
+            
+            function resetSettings() {
+                if (confirm('Сбросить настройки?')) {
+                    settings = {...defaultSettings};
+                    localStorage.setItem('geometryAdventureSettings', JSON.stringify(settings));
+                    char1UrlInput.value = settings.characters.char1;
+                    video1UrlInput.value = settings.videos.video1;
+                    video2UrlInput.value = settings.videos.video2;
+                    gameTextContentInput.value = settings.text;
+                    applySettings();
+                    alert('Настройки сброшены!');
+                }
+            }
+            
+            function setupEventListeners() {
+                console.log('Настройка обработчиков...');
+                
+                if (adminBtn) adminBtn.addEventListener('click', () => {
+                    playSound(clickSound);
+                    if (gameContainer) gameContainer.classList.add('hidden');
+                    if (adminContainer) adminContainer.classList.remove('hidden');
+                });
+                
+                if (gameBtn) gameBtn.addEventListener('click', () => {
+                    playSound(clickSound);
+                    if (adminContainer) adminContainer.classList.add('hidden');
+                    if (gameContainer) gameContainer.classList.remove('hidden');
+                });
+                
+                if (playBtn) playBtn.addEventListener('click', startGame);
+                if (bridgeVideoBtn) bridgeVideoBtn.addEventListener('click', showBridgeVideo);
+                if (forestVideoBtn) forestVideoBtn.addEventListener('click', showForestVideo);
+                if (mountainsTaskBtn) mountainsTaskBtn.addEventListener('click', showComputerTask);
+                if (openBtn) openBtn.addEventListener('click', showGiftBoxAfterComputer);
+                if (restartBtn) restartBtn.addEventListener('click', restartGame);
+                
+                if (closeVideoBtn) closeVideoBtn.addEventListener('click', () => {
+                    playSound(clickSound);
+                    if (videoOverlay) videoOverlay.style.display = 'none';
+                    if (continueVideoBtn) continueVideoBtn.classList.add('hidden');
+                    if (taskVideo) taskVideo.pause();
+                });
+                
+                if (soundToggleBtn) soundToggleBtn.addEventListener('click', () => {
+                    soundEnabled = !soundEnabled;
+                    updateSoundButtons();
+                    playSound(clickSound);
+                });
+                
+                if (musicToggleBtn) musicToggleBtn.addEventListener('click', () => {
+                    musicEnabled = !musicEnabled;
+                    updateSoundButtons();
+                    playSound(clickSound);
+                    if (musicEnabled) {
+                        backgroundMusic.play().catch(() => {});
+                    } else {
+                        backgroundMusic.pause();
+                    }
+                });
+                
+                if (saveCharactersBtn) saveCharactersBtn.addEventListener('click', saveCharacters);
+                if (saveVideosBtn) saveVideosBtn.addEventListener('click', saveVideos);
+                if (saveTextBtn) saveTextBtn.addEventListener('click', saveText);
+                if (resetSettingsBtn) resetSettingsBtn.addEventListener('click', resetSettings);
+                
+                document.querySelectorAll('.btn, .sound-btn').forEach(btn => {
+                    btn.addEventListener('click', () => playSound(clickSound));
+                });
+                
+                console.log('Обработчики настроены');
+            }
+            
+            init();
+        });
+    </script>
+</body>
+</html>
